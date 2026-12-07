@@ -36,3 +36,6 @@ export function midiToNoteName(midi: number): string {
 export function tonicMidi(key: KeySpec): number {
   return 60 + pitchClass(key.tonic)
 }
+
+/** Chromatic scale-degree labels relative to the tonic (index = semitones above the tonic). */
+export const DEGREE_LABELS = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'] as const

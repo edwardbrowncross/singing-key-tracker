@@ -1,5 +1,6 @@
 import { Box, Container, Group, Stack, Text, Title } from '@mantine/core'
 import { useState, useSyncExternalStore } from 'react'
+import { AnalysisModal } from './components/AnalysisModal'
 import { ControlBar } from './components/ControlBar'
 import { DriftReadout } from './components/DriftReadout'
 import { SetupModal } from './components/SetupModal'
@@ -20,6 +21,7 @@ export function SessionScreen() {
   // Re-read on reset so the modal reopens with the most recently used settings.
   const [initialSettings, setInitialSettings] = useState(loadSettings)
   const [noteStyle, setNoteStyle] = useState<NoteStyle>(loadNoteStyle)
+  const [analysisOpen, setAnalysisOpen] = useState(false)
 
   const snapshot = useSyncExternalStore(session?.subscribe ?? noSubscribe, session?.getSnapshot ?? noSnapshot)
   const tuning = snapshot?.tuning ?? initialSettings.tuning
@@ -36,6 +38,7 @@ export function SessionScreen() {
   }
 
   const onReset = () => {
+    setAnalysisOpen(false)
     handleReset()
     setInitialSettings(loadSettings())
   }
@@ -76,6 +79,7 @@ export function SessionScreen() {
             onResume={handleResume}
             onStop={() => void handleStop()}
             onReset={onReset}
+            onAnalyse={snapshot && snapshot.noteCount > 0 ? () => setAnalysisOpen(true) : undefined}
           />
           <ToggleBar
             contour={noteStyle === 'contour'}
@@ -89,6 +93,15 @@ export function SessionScreen() {
           />
         </Box>
       </Stack>
+      {session && phase.type === 'stopped' && (
+        <AnalysisModal
+          opened={analysisOpen}
+          onClose={() => setAnalysisOpen(false)}
+          notes={session.getNotes()}
+          mode={session.settings.key.mode}
+          tuning={tuning}
+        />
+      )}
       {/* Only mounted during setup: its live mic readout re-renders on every detector frame. */}
       {phase.type === 'setup' && (
         <SetupModal opened initialSettings={initialSettings} error={error} onStart={handleStart} />
